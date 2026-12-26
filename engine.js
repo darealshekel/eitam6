@@ -11,16 +11,16 @@ const shifts=[
     [5.08,5.94927,6.89612]
 ];
 
-// Read the gear on the host's fixed 1600 x 800 vehicle HUD, not the scaled phone view.
+// Sample the source vehicle HUD in 1600 x 800 reference coordinates, not phone pixels.
 // Keep the previous gear for unreadable frames and the brief N between shifts.
 function gearbox(video) {
     const box=document.createElement('canvas');
     box.width=32;box.height=34;
     const c=box.getContext('2d',{willReadFrequently:true});
-    const pixels=()=>{
+    const pixels=(threshold=220)=>{
         const data=c.getImageData(0,0,32,34).data;
         const mask=[];
-        for(let i=0;i<data.length;i+=4)mask.push(Math.min(data[i],data[i+1],data[i+2])>220);
+        for(let i=0;i<data.length;i+=4)mask.push(Math.min(data[i],data[i+1],data[i+2])>threshold);
         return mask;
     };
     c.fillStyle='#fff';c.font='bold 38px Arial';c.textAlign='center';
@@ -33,7 +33,8 @@ function gearbox(video) {
         if(!video||video.readyState<2)return null;
         c.drawImage(video,1360*video.videoWidth/1600,705*video.videoHeight/800,
             32*video.videoWidth/1600,34*video.videoHeight/800,0,0,32,34);
-        const frame=pixels(),white=frame.filter(Boolean).length;
+        // Adaptive video softens white glyphs down to a couple of source pixels.
+        const frame=pixels(video.videoWidth<1000?182:212),white=frame.filter(Boolean).length;
         let best=.66,result=null;
         for(const {label,mask,count} of templates){
             let shared=0;

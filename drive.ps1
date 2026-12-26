@@ -9,10 +9,11 @@ if (Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" | Where-Obje
 $gameArgs = @(
     ('"' + $PSScriptRoot + '\EilatRun.uproject"'),
     '/Game/Run/Neviot', '-game','-Unattended','-NoSplash','-NoP4','-NoAnalytics','-NoCrashDialog',
-    '-RenderOffscreen','-Windowed','-ResX=1600','-ResY=800','-ForceRes','-AudioMixer','-NoScreenMessages',
+    '-RenderOffscreen','-Windowed','-ResX=1280','-ResY=640','-ForceRes','-AudioMixer','-NoScreenMessages',
     '-PixelStreamingURL=ws://127.0.0.1:8898','-PixelStreamingEncoderCodec=H264','-PixelStreamingWebRTCFps=60',
     '-PixelStreamingDisableLatencyTester','-PixelStreamingIgnoreKeys=Tilde,F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,F11,F12',
-    '-ExecCmds="DisableAllScreenMessages"'
+    '-PixelStreamingDecoupleFramerate','-PixelStreamingWebRTCMaxBitrate=12000000',
+    '-ExecCmds="t.MaxFPS 60,DisableAllScreenMessages"'
 )
 $process = Start-Process -FilePath $Game -WorkingDirectory $PSScriptRoot -ArgumentList $gameArgs -WindowStyle Hidden -PassThru
 Set-Content -Path Saved/game.pid -Value $process.Id

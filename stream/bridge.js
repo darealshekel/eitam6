@@ -37,21 +37,22 @@ window.hostGame=(id,password)=>new Promise((resolve,reject)=>{
                 for(const track of video.getVideoTracks())media.addTrack(track.clone());
                 for(const track of window.gameAudio()?.getAudioTracks()||[])media.addTrack(track.clone());
                 if(!media.getVideoTracks().length){conn.close();return}
-                media.getVideoTracks()[0].contentHint='detail';
+                media.getVideoTracks()[0].contentHint='motion';
                 active=conn;detach=stop;
                 send('KeyDown',[74,0]);setTimeout(()=>send('KeyUp',[74]),100);
-                call=peer.call(conn.peer,media);
+                call=peer.call(conn.peer,media,{sdpTransform:preferH264});
                 const pc=call.peerConnection;
                 pc.addEventListener('connectionstatechange',async()=>{
                     if(pc.connectionState!=='connected')return;
                     const sender=pc.getSenders().find(s=>s.track?.kind==='video');
                     if(!sender)return;
                     const params=sender.getParameters();
-                    params.degradationPreference='maintain-resolution';
+                    params.degradationPreference='maintain-framerate';
                     for(const encoding of params.encodings){
-                        encoding.maxFramerate=30;
-                        encoding.maxBitrate=6500000;
-                        encoding.scaleResolutionDownBy=1;
+                        encoding.maxFramerate=60;
+                        // A ceiling, not a target. Leave headroom for sharp 60 fps
+                        // on fast links; WebRTC can reduce resolution under load.
+                        encoding.maxBitrate=9500000;
                     }
                     await sender.setParameters(params).catch(()=>{});
                 });
@@ -81,3 +82,12 @@ window.hostGame=(id,password)=>new Promise((resolve,reject)=>{
         });
     });
 });
+
+// Keep codec fallback for browsers without H.264, but prefer hardware encoding.
+function preferH264(sdp){
+    const ids=new Set(Array.from(sdp.matchAll(/^a=rtpmap:(\d+) H264\//gmi),m=>m[1]));
+    return sdp.replace(/^(m=video \S+ \S+ )([\d ]+)/m,(_,header,formats)=>{
+        const list=formats.trim().split(' ');
+        return header+list.sort((a,b)=>Number(ids.has(b))-Number(ids.has(a))).join(' ');
+    });
+}

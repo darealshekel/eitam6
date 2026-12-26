@@ -17,7 +17,11 @@ const {chromium}=require('playwright-core');
  const c=document.createElement('canvas');c.width=380;c.height=18*60;
  const ctx=c.getContext('2d');
  let i=0;window.samples=c;
- const t=setInterval(()=>{ctx.drawImage(v,1340,690,190,60,(i%2)*190,Math.floor(i/2)*60,190,60);if(++i>=36)clearInterval(t)},200)
+ const t=setInterval(()=>{
+   const sx=v.videoWidth/1600,sy=v.videoHeight/800;
+   ctx.drawImage(v,1340*sx,690*sy,190*sx,60*sy,(i%2)*190,Math.floor(i/2)*60,190,60);
+   if(++i>=36)clearInterval(t);
+ },200)
  });
  await page.screenshot({path:'Saved/start.jpg',quality:94});
  await page.keyboard.down('Space');await page.keyboard.down('w');

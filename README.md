@@ -39,7 +39,9 @@ Set `$UE` to your installation directory. Setup copies the required vehicle, sho
 | Walk, aim and fire | WASD, mouse, click | Stick, drag, crosshair |
 | Jump / next weapon | Space / Shift | Up / loop arrow |
 
-Mode changes reload the map. Walk through the range pickups to equip a weapon. The automatic vehicles use a stationary rev gesture, not a manual neutral selector. Three edited engine recordings play in the browser on input. The player estimates shifts from the streamed gear display at the configured 1600 x 800 resolution. Changing the HUD may need a corresponding change in `engine.js`.
+Mode changes reload the map. Walk through the range pickups to equip a weapon. The automatic vehicles use a stationary rev gesture, not a manual neutral selector. Three edited engine recordings play in the browser on input. The player estimates shifts from the streamed gear display using resolution-independent coordinates.
+
+The Unreal host targets 1280 x 640 at 60 FPS. Guest video favors H.264 and frame rate over fixed resolution. With the game unoccupied, run `node stream/measure.cjs` for the invite or `node stream/measure.cjs host` for loopback. Both tests drive and reset the car. Reported buffer time excludes input latency, rendering and network transit.
 
 ## Development
 

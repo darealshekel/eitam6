@@ -10,6 +10,17 @@ const lifetime=2*60*60*1000;
  const browser=await chromium.launch({channel:'msedge',headless:true,args:['--autoplay-policy=no-user-gesture-required','--disable-background-timer-throttling']});
  try{
     const page=await browser.newPage({viewport:{width:1280,height:640}});
+    await page.addInitScript(()=>{
+        // The loopback hop does not need a playback buffer.
+        window.RTCPeerConnection=class extends RTCPeerConnection {
+            constructor(...args){
+                super(...args);
+                this.addEventListener('track',({receiver})=>{
+                    if('jitterBufferTarget' in receiver)receiver.jitterBufferTarget=0;
+                });
+            }
+        };
+    });
     page.on('pageerror',e=>console.error(e.name,e.message.replace(/[a-f0-9]{12,}/gi,'[id]').slice(0,110)));
     await page.goto('http://127.0.0.1:8786/');
     await page.waitForFunction(()=>document.querySelector('video')?.currentTime>1&&!!window.gameInput,null,{timeout:60000});

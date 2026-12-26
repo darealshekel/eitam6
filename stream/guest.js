@@ -30,6 +30,9 @@ if(!/^[a-z0-9-]{20,70}$/.test(host)||!/^[a-f0-9]{48}$/.test(pass)){
     peer.on('call',call=>{
         if(call.peer!==host||!controller?.open)return call.close();
         call.on('stream',media=>{
+            for(const receiver of call.peerConnection.getReceivers()){
+                if('jitterBufferTarget' in receiver)receiver.jitterBufferTarget=0;
+            }
             // PeerJS emits once per track for the same stream. Reassigning
             // srcObject interrupts the pending play() and aborts the session.
             if(video.srcObject===media)return;
