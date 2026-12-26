@@ -1,4 +1,4 @@
-import {createElement,ArrowUp,ArrowDown,ChevronLeft,ChevronRight,Fullscreen,RotateCw,Car,Truck,Footprints,Camera,Crosshair,MoveUp,Volume2,VolumeX,Repeat,Smartphone} from 'lucide';
+import {createElement,ArrowUp,ArrowDown,ChevronLeft,ChevronRight,Fullscreen,RotateCw,Car,Truck,Footprints,Camera,Crosshair,MoveUp,Volume2,VolumeX,Repeat,Smartphone,RefreshCw} from 'lucide';
 import {createEngine} from './engine';
 const $=q=>document.querySelector(q);
 const portrait=matchMedia('(orientation:portrait)');
@@ -63,7 +63,8 @@ function controls(){
             key(65,x<-15);key(68,x>15);key(87,y<-15);key(83,y>15)
         };
         stick.onlostpointercapture=()=>{stick.firstChild.style.transform='';[65,68,87,83].forEach(k=>key(k,false))};
-        btn(r,'Jump',MoveUp,32);btn(r,'Switch weapon',Repeat,16);btn(r,'Shoot',Crosshair,1);
+        btn(r,'Jump',MoveUp,32);btn(r,'Switch weapon',Repeat,16);
+        btn(r,'Reload (R)',RefreshCw,()=>tap(82));btn(r,'Shoot',Crosshair,1);
     }
 }
 const area=$('#screen');
@@ -82,6 +83,10 @@ area.onlostpointercapture=e=>{look=null;if(e.pointerType==='mouse')key(1,false)}
 oncontextmenu=e=>e.preventDefault();
 onkeydown=onkeyup=e=>{
     const k=e.keyCode;
+    if(k===82 && foot && !e.ctrlKey && !e.metaKey){
+        if(e.type==='keydown'&&!e.repeat)tap(82);
+        return;
+    }
     if(![65,68,87,83,32,16,9,74,75,85].includes(k)||e.target.tagName==='BUTTON'&&k===32)return;
     e.preventDefault(); if(e.repeat)return;
     if([74,75,85].includes(k)){if(e.type==='keydown')switchMode(k===75,k===85);return}

@@ -27,6 +27,7 @@ Set `$UE` to your installation directory. Setup copies the required vehicle, sho
 - PC: open [localhost](http://127.0.0.1:8786/).
 - Phone: use the private URL in `Saved/Phone.txt` on the same trusted Wi-Fi in landscape. Two connections max including the bridge. The URL changes on restart. Do not forward ports or share the LAN URL.
 - Stop the background game and server with `.\stop.ps1`.
+- For a lighter host, launch with `.\play.ps1 -Light` (960 x 480, 30 FPS, four-core limit).
 
 | Action | Keyboard / mouse | Touch |
 | --- | --- | --- |
@@ -38,6 +39,11 @@ Set `$UE` to your installation directory. Setup copies the required vehicle, sho
 | Target range | K | Footsteps |
 | Walk, aim and fire | WASD, mouse, click | Stick, drag, crosshair |
 | Jump / next weapon | Space / Shift | Up / loop arrow |
+| Reload | R | Circular arrows next to Shoot |
+
+In the range, walk straight over the pickup pads. Empty magazines reload automatically. Release the trigger and fire again once the weapon returns. The shop under the red awnings on the left has open entrances. Some residential ground floors are accessible; upper windows use parallax, not playable rooms. Residents follow fixed paths or idle at the counters.
+
+The UnrealEditor `-game` host loads `Content/Python/init_unreal.py` for the NPCs, projectile effects and reload handling. This is not a packaged shipping build. For a local stream check, run `node range_test.cjs` or `node range_test.cjs mobile` with no other viewer. The tests capture frames under Saved and check WebRTC audio energy. Use `node range_test.cjs shop` to capture each weapon and the shop walkthrough.
 
 Mode changes reload the map. Walk through the range pickups to equip a weapon. The automatic vehicles use a stationary rev gesture, not a manual neutral selector. Three edited engine recordings play in the browser on input. The player estimates shifts from the streamed gear display using resolution-independent coordinates.
 

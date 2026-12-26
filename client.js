@@ -5,6 +5,10 @@ const config=new Config({initialSettings:{
     WaitForStreamer:true,MouseInput:false,KeyboardInput:false,TouchInput:false,GamepadInput:false,MatchViewportRes:false
 }});
 const stream=new PixelStreaming(config,{videoElementParent:document.querySelector('#screen')});
+// Pixel Streaming keeps audio separate from video. Include it in the shared mute controls.
+const gameAudio=stream.webRtcController.streamController.audioElement;
+gameAudio.muted=true;
+document.body.append(gameAudio);
 const send=(name,args)=>stream.toStreamerHandlers.get(name)?.(args);
 
 const failure=bindControls(send);

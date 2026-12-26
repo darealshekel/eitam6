@@ -3,7 +3,7 @@ import {Peer} from 'peerjs';
 // Forward only streams from the local Unreal player. Never capture a desktop or microphone.
 window.hostGame=(id,password)=>new Promise((resolve,reject)=>{
     const peer=new Peer(id);
-    const permitted=new Set([65,68,87,83,32,16,9,74,75,85]);
+    const permitted=new Set([65,68,87,83,32,16,9,74,75,85,82]);
     const send=window.gameInput;
     let active,detach,lastMode=0;
     peer.on('open',()=>resolve(true));

@@ -68,6 +68,10 @@ def building(ref,points,tri,kind):
     color="a89883" if raised else "f4eadb" if market else choice(["d7c1a7","e6ceb0","d5bda3","eadcc6","c6ad96"])
     trim="f3efde"
     plane("Built","d1c3ac",points,tri,top)
+    if not raised:
+        plane("Built","b99b78" if market else "c5b8a4",points,tri,.04)
+        plane("Built","eee0c7",points,tri,3.56 if market else 2.76)
+        if market:shop()
     if raised:
         plane("Built","999086",points,tri,bottom)
         box("Built","e2d6c3",*center,-.18,4,4,bottom+.3)
@@ -82,15 +86,33 @@ def building(ref,points,tri,kind):
         if l<.04:continue
         def b(i,j,z,w,d,h,c,k="Trim"):
             box(k,c,*at(x,y,a,i,-j*sign),z,w,d,h,a)
-        b(l/2,0,bottom,l+.025,.19,top-bottom,color,"Built")
+        count=max(1,round(l/(3.46 if raised else 4)))
+        entrance=edge in (11,13,15,17,21,27) if market else not raised and l>6
+        if entrance:
+            mid=l/2 if market else l/(2*count)
+            gap=1.04 if market else .83
+            cap=2.65 if market else 2.31
+            for lo,hi in ((0,mid-gap),(mid+gap,l)):
+                b((lo+hi)/2,0,bottom,hi-lo+.02,.19,cap-bottom,color,"Built")
+            b(l/2,0,cap,l+.025,.19,top-cap,color,"Built")
+            b(mid,0,cap,gap*2+.22,.42,.13,"513a2a")
+            for side in (-1,1):b(mid+side*gap,0,0,.105,.42,cap,"513a2a")
+            b(mid,-.75,.05,1.44,1.02,.013,"73382b")
+            b(mid,-1.5,cap+.18,.88,.24,.05,"ffdfa9","Lamps")
+        else:b(l/2,0,bottom,l+.025,.19,top-bottom,color,"Built")
         b(l/2,0,top-.28,l+.12,.29,.43,trim)
         if raised:
             count=max(1,round(l/4.6))
             for i in range(count):b(.25+i*l/count,-.19,-.11,.29,.31,bottom+.12,trim,"Built")
             b(l/2,0,bottom,l,.26,.17,"d9cfbb")
         if l<2.42:continue
-        count=max(1,round(l/(3.46 if raised else 4)))
         if market:
+            if entrance:
+                b(mid,.72,2.84,l,1.7,.19,"b03c30")
+                b(mid,1.5,2.55,l,.14,.33,"912821")
+                for s in (-1,1):
+                    b(mid+s*(gap+mid)/2,.13,.4,mid-gap-.12,.08,2.05,"42596a","Glass")
+                continue
             if l>4 or x>0:
                 b(l/2,.14,.1,l-.45,.09,2.62,"354146","Glass")
                 b(l/2,.74,2.76,l,1.8,.23,"ad3434" if x>10 else "ece3d5")
@@ -113,12 +135,12 @@ def building(ref,points,tri,kind):
                 if j%4==2:b(i,.105,bottom,l/count*.66,.056,top-bottom,"e4ddcd")
             for fl in range(floors):
                 z=bottom+fl*3
-                door=not raised and fl==0 and j==0 and l>6
-                h=2.29 if door else 1.32
-                w=.99 if door else min(1.45,l/count*.46)
+                if entrance and fl==0 and j==0:continue
+                h=1.32
+                w=min(1.45,l/count*.46)
                 b(i,.151,z+2.34-h,w+.13,.07,h+.13,trim)
-                b(i,.196,z+2.4-h,w,.035,h,"634d3b" if door else choice(["60717c","45525d","384551","8e918d"]),"Glass")
-                if not door:
+                b(i,.196,z+2.4-h,w,.035,h,choice(["60717c","45525d","384551","8e918d"]),"Rooms")
+                if w>.65:
                     b(i,.22,z+2.4-h,.055,.034,h,trim)
                     if (j+fl+edge)%3:
                         b(i+.21,.23,z+2.4-h,w*.59,.038,h,choice(["b8b7ad","dfdcdc","e5e1cf"]))
@@ -130,6 +152,22 @@ def building(ref,points,tri,kind):
                         b(i,2,z+.27,4.58,.098,.75,"408c76" if fl==0 else "d8d8d1")
                         b(i-2.18,1.03,z,.18,2,2.93,trim)
                         b(i+2.18,1.9,z,.16,.16,2.98,trim)
+def shop():
+    # Clear aisles link the stepped street frontage to the back entrance.
+    for x,y in [(-2,-6),(-2,-11),(-2,-15),(1,-15),(4,-18),(8,-21),(12,-24),(15,-28),(15,-32)]:
+        box("Lamps","ffe2b5",x,y,3.47,1.55,.29,.08)
+    for x,y in [(-4.43,-10.9),(-4.43,-15.4),(-.95,-20),(2,-23),(9,-30),(16,-29)]:
+        box("Built","4e4946",x,y,0,.73,3.42,1.93)
+        for i in range(4):
+            box("Trim","dcb47e",x+.22,y,.23+i*.44,.57,3.44,.06)
+            for j in range(10):
+                box("Trim",["c25d36","468781","c69f37","773341"][(j+i)%4],x+.35,y+j*.33-1.48,.29+i*.44,.21,.26,.21+.04*(j%4))
+    for x,y in [(-1.96,-9.8),(1.95,-16.1),(5.65,-21.6),(13.6,-28.2)]:
+        box("Built","80533c",x,y,.02,2.34,.78,.93)
+        box("Built","e1c3a2",x,y,.95,2.46,.9,.09)
+        box("Trim","303737",x-.7,y,1.04,.42,.36,.26)
+        box("Trim","51b2af",x-.7,y+.19,1.1,.35,.02,.16)
+
 def side_road():
     for ref,pts,tris,kind in district["green"]:
         plane("GroundCover","898d55" if kind=="park" else "605e60",pts,tris,.012)
@@ -277,6 +315,7 @@ def extras():
                 c.set_simulate_physics(True)
                 c.set_mass_override_in_kg("None",12,True)
 def range_mode():
+    effects()
     gm=E.load_blueprint_class("/Game/Variant_Shooter/Blueprints/BP_ShooterGameMode")
     props(world.get_editor_world().get_world_settings(),default_game_mode=gm)
     pickup=E.load_blueprint_class("/Game/Variant_Shooter/Blueprints/Pickups/BP_ShooterPickup")

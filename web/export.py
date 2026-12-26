@@ -31,6 +31,7 @@ class Batch:
                                    round(Z*(10 if key[2]>=2 else 100)),round((Y-key[1]*55)*(10 if key[2]>=2 else 100))))
 def sky_color(c):return c
 batches={k:Batch(k) for k in 'Sky Sand GroundCover Road Paint Street Trim Lamps Built Canopy Palms Glass Walls Water Ridge'.split()}
+batches['Rooms']=batches['Glass']
 for name in ('shapes.py','neviot.py'):
     with open(os.path.join(root,name),encoding='utf-8') as source:
         exec(compile(source.read(),name,'exec'))

@@ -30,7 +30,7 @@ def material(key):
     m=E.load_asset(path) if E.does_asset_exist(path) else tools.create_asset(name,"/Game/Run",u.Material,u.MaterialFactoryNew())
     ed=u.MaterialEditingLibrary
     ed.delete_all_material_expressions(m)
-    props(m,two_sided=key in ["Palms","Canopy","Ridge","Sky"])
+    props(m,two_sided=key in ["Palms","Canopy","Ridge","Sky","Built"])
     def node(typ,x,y,**args):
         return props(ed.create_material_expression(m,getattr(u,"MaterialExpression"+typ),x,y),**args)
     def connect(a,b,slot=""):
@@ -55,12 +55,39 @@ def material(key):
         connect(op("Add",d,t,-720,300),wave)
         shift=node("Constant3Vector",-480,540,constant=u.LinearColor(6.5,3.0,1.5,1))
         output(op("Multiply",wave,shift,-225,320),"WORLD_POSITION_OFFSET")
-    if key in ["Sky","Lamps"]:
+    if key=="Rooms":
+        # Intersect the view ray with a virtual room in the window's tangent frame.
+        shader=node("Custom",-400,-100,output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,
+            inputs=[props(u.CustomInput(),input_name=s) for s in ["Pane","Eye","Wall","Tint"]],
+            code="""
+float3 axis = normalize(cross(float3(0,0,1),Wall) + float3(0.0001,0,0));
+float3 ray = float3(-dot(Eye,axis),-Eye.z,max(.02,dot(Wall,Eye)));
+float3 origin = float3(Pane.xy - .5,0);
+float3 exitT = (float3(sign(ray.xy)*.501,1.5) - origin) / (ray + .00001);
+float dist = min(min(exitT.x,exitT.y),exitT.z);
+float3 p = origin + dist*ray;
+float3 room = Tint.rgb * (dist==exitT.z ? .74 : .45);
+if (p.y < -.498) room = float3(.095,.057,.035);
+if (p.y > .498) room = float3(.26,.22,.18);
+if (p.z>1.49 && abs(p.x)<.25 && abs(p.y-.09)<.16)
+    room = abs(p.x)<.22 && abs(p.y-.09)<.13 ? float3(.49,.27,.095) : .022;
+if (abs(origin.x)>.398) room = Tint.rgb * 1.12;
+return lerp(room,Tint.rgb,.18 + .5*pow(1-saturate(ray.z),3));
+""")
+        connect(node("TextureCoordinate",-820,0),shader,"Pane")
+        connect(node("CameraVectorWS",-820,160),shader,"Eye")
+        connect(node("PixelNormalWS",-820,300),shader,"Wall")
+        connect(col,shader,"Tint")
+        col=shader
+    if key=="Flash":
+        props(m,shading_model=u.MaterialShadingModel.MSM_UNLIT)
+        output(node("Constant3Vector",-200,0,constant=u.LinearColor(26,8,.65,1)),"EMISSIVE_COLOR")
+    elif key in ["Sky","Lamps"]:
         props(m,shading_model=u.MaterialShadingModel.MSM_UNLIT)
         output(op("Multiply",col,node("Constant",-720,0,r=2.0 if key=="Sky" else 9.0),-390,-230),"EMISSIVE_COLOR")
     else:
         output(col,"BASE_COLOR")
-        output(node("Constant",-235,110,r=.22 if key in ["Glass","Water"] else .87),"ROUGHNESS")
+        output(node("Constant",-235,110,r=.22 if key in ["Glass","Water","Rooms"] else .87),"ROUGHNESS")
     E.save_loaded_asset(m)
     return m
 
@@ -111,6 +138,10 @@ batches=defaultdict(Batch)
 
 def build():
     u.EditorLoadingAndSavingUtils.new_blank_map(False)
+    import_sounds()
+    material("Flash")
+    material("Rooms")
+    cast()
     layout()
     for key,b in batches.items():b.bake(key)
     environment()
@@ -142,7 +173,7 @@ def environment():
     props(pp,settings=s)
 import os
 root=u.Paths.project_dir()
-for name in ["shapes.py","neviot.py"]:
+for name in ["shapes.py","neviot.py","street_cast.py","foley.py"]:
     with open(os.path.join(root,name),encoding="utf-8") as script:
         exec(compile(script.read(),name,"exec"))
 build()

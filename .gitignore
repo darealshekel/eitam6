@@ -10,6 +10,12 @@
 !/Content/
 /Content/*
 !/Content/Run/
+!/Content/Python/
+/Content/Python/*
+!/Content/Python/init_unreal.py
+!/Content/Python/eilat_game.py
+!/street_cast.py
+!/foley.py
 !/sound/
 /sound/*
 !/sound/neutral.mp3
@@ -38,5 +44,6 @@
 !/client.js
 !/engine.js
 !/check.cjs
+!/range_test.cjs
 !/sample.cjs
 !/play.html
