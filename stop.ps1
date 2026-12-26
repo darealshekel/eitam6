@@ -1,5 +1,6 @@
 Set-Location $PSScriptRoot
 $ErrorActionPreference = 'Stop'
+if (Test-Path Saved/Friend.txt) { Set-Content Saved/Friend.txt 'Invite closed.' }
 foreach ($entry in 'game','web') {
     if (!(Test-Path "Saved/$entry.pid")) { continue }
     $id = [int](Get-Content "Saved/$entry.pid")

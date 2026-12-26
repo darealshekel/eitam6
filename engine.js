@@ -45,7 +45,7 @@ function gearbox(video) {
     };
 }
 
-export function createEngine(keys,enabled) {
+export function createEngine(keys,enabled,telemetry) {
     let ac,clips,voice,readGear,lastSample,gear=0,accelerating=false;
     const unlock=()=>{
         if(!enabled())return;
@@ -92,9 +92,12 @@ export function createEngine(keys,enabled) {
         const throttle=keys.has(87)&&!keys.has(83);
         const held=throttle&&keys.has(32);
         if(!throttle&&!accelerating&&!voice)return;
-        const video=document.querySelector('video');
-        if(!video)return;
-        readGear??=gearbox(video);
+        if(telemetry)readGear=telemetry;
+        else {
+            const video=document.querySelector('video');
+            if(!video)return;
+            readGear??=gearbox(video);
+        }
         const sample=readGear(),previous=gear;
         if(sample&&sample===lastSample&&sample!=='N')gear=sample==='R'?-1:Number(sample);
         lastSample=sample;

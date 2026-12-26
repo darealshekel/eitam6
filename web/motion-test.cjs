@@ -1,0 +1,36 @@
+const assert=require('node:assert/strict');
+const {buildSync}=require('esbuild');
+const {Scene}=require('three');
+const bytes=require('node:zlib').gunzipSync(require('node:fs').readFileSync('dist/city.bin'));
+const map=JSON.parse(bytes.toString('utf8',4,4+bytes.readUInt32LE(0)));
+buildSync({entryPoints:['web/physics.js','web/people.js'],outdir:'Saved/test',bundle:true,packages:'external',platform:'node',format:'cjs'});
+const {simulation}=require('../Saved/test/physics');
+const {people}=require('../Saved/test/people');
+global.document={querySelector:()=>({hidden:true})};
+const scene=new Scene(),sim=simulation(map,scene),cast=people(scene,sim,map,()=>false);
+sim.reset(false);
+const count=sim.world.bodies.length;
+const keys=new Set([87]);
+for(let i=0;i<160;i++)sim.step(1/60,keys,sim.yaw,false);
+assert.ok(sim.speed>4);
+assert.ok(sim.toggle());
+sim.reset(false);
+assert.equal(sim.toggle(),undefined);
+assert.ok(sim.car.world);
+assert.equal(sim.toggle(),undefined);
+cast.reset();cast.update(.016,0,false);
+const npc=scene.children.find(o=>o.isGroup);
+sim.car.position.x=npc.children[0].position.x;
+sim.car.position.z=npc.children[0].position.z;
+sim.car.velocity.set(-10*Math.sin(sim.yaw),0,-10*Math.cos(sim.yaw));
+sim.step(1/60,keys,sim.yaw,false);
+cast.update(.016,0,false);
+assert.ok(sim.world.constraints.length>=11);
+for(let i=1;i<=310;i++){
+ sim.step(1/60,new Set(),sim.yaw,false);cast.update(1/60,i/60,false);
+ for(const b of sim.world.bodies)assert.ok(Number.isFinite(b.position.y));
+}
+assert.equal(sim.world.constraints.length,0);
+sim.reset(false);
+assert.equal(sim.world.bodies.length,count);
+console.log('Driving, exit guard, parking, articulated impact, recovery and reset passed.');

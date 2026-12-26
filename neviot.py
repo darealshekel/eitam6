@@ -1,6 +1,6 @@
 """Eilat street geometry. XY in local metres, from district.json (OpenStreetMap, ODbL)."""
 import json
-with open(os.path.join(u.Paths.project_dir(),"district.json"),encoding="utf-8") as data:
+with open(os.path.join(root,"district.json"),encoding="utf-8") as data:
     district=json.load(data)
 
 roads=[]
@@ -246,7 +246,7 @@ def horizon():
                 r=2600*sqrt(max(.001,1-z*z))
                 return r*cos(pi*j/36),r*sin(pi*j/36),2600*z
             sky.face(c,[p(i,h),p(i+1,h),p(i+1,H),p(i,H)],1)
-            sky.c[-2:]=[u.LinearColor(*rgb(C),1)]*2
+            sky.c[-2:]=[sky_color(C)]*2
     # sunset just above the ridge
     for i in range(40):
         def arc(j):

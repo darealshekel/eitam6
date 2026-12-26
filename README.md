@@ -1,6 +1,16 @@
 # eitam6 | Eilat Run
 
-A single-player street driving and target-range prototype for Nevi'ot and Di Zahav in Eilat. A Windows PC runs Unreal Engine; the browser receives video over WebRTC and sends controls back. This is **not** a standalone HTML game or a hosted game service.
+A single-player street driving and target-range prototype for Nevi'ot and Di Zahav in Eilat. The [Vercel player](https://eitam6.vercel.app/) streams **Unreal Engine from a running Windows PC**. Vercel serves the player, not the Unreal process.
+
+## Private friend session
+
+1. Run the Unreal setup and launcher below. Install Microsoft Edge on the host PC.
+2. Run `.\share.ps1`. Send the entire URL inside `Saved/Friend.txt` privately to one friend. Opening just the base URL does not join a game.
+3. Leave the PC awake. The invite expires after two hours. Empty the contents of Friend.txt to end sharing sooner, or run `.\stop.ps1` to stop the game as well.
+
+This is a shared single-player session, not multiplayer. Joining resets the car. Guest and host controls affect the same game. Only the Unreal stream is forwarded, not the desktop. The relay uses an isolated headless Edge session, PeerJS Cloud for signaling, and WebRTC. Connectivity and latency depend on both networks. Share with trusted friends only; peers may see each other's network addresses.
+
+For another deployment, host just the output of `npm run build:player` and pass its HTTPS Vercel origin to `.\share.ps1 -Origin ...`.
 
 ## Play
 
@@ -15,7 +25,7 @@ $UE = "$HOME\Epic Games\UE_5.9"
 Set `$UE` to your installation directory. Setup copies the required vehicle, shooter and character packs from your own installation, installs the pinned [Epic Pixel Streaming Infrastructure](https://github.com/EpicGamesExt/PixelStreamingInfrastructure) and builds the client. The generated maps are included. Allow time for first-run shaders.
 
 - PC: open [localhost](http://127.0.0.1:8786/).
-- Phone: use the private URL in `Saved/Phone.txt` on the same trusted Wi-Fi in landscape. One player at a time. Close the PC tab before switching. The URL changes on restart. Do not forward ports or share the URL. The LAN host uses HTTP and is intended for trusted networks only.
+- Phone: use the private URL in `Saved/Phone.txt` on the same trusted Wi-Fi in landscape. Two connections max including the bridge. The URL changes on restart. Do not forward ports or share the LAN URL.
 - Stop the background game and server with `.\stop.ps1`.
 
 | Action | Keyboard / mouse | Touch |
@@ -32,6 +42,8 @@ Set `$UE` to your installation directory. Setup copies the required vehicle, sho
 Mode changes reload the map. Walk through the range pickups to equip a weapon. The automatic vehicles use a stationary rev gesture, not a manual neutral selector. Three edited engine recordings play in the browser on input. The player estimates shifts from the streamed gear display at the configured 1600 x 800 resolution. Changing the HUD may need a corresponding change in `engine.js`.
 
 ## Development
+
+The optional browser experiment under `web/` is separate from the Unreal player and not served on Vercel. It uses Three.js, Cannon, a simplified street mesh, procedural pedestrians, Hebrew dialogue clips and soft-particle effects. Use Python 3, `npm ci`, `npm run build:web`, then serve `dist/` on localhost port 8791. Run `npm run test:web` and `node web/motion-test.cjs` for this experiment.
 
 - `npm run build` rebundles the browser client. Reload the tab.
 - With the host running, no player connected and Edge installed, run `node sample.cjs` for the rev, upshift, deceleration and mute test, then `npm test` for simulated mobile play. Captures stay in Saved.

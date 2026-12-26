@@ -25,6 +25,12 @@
 !/district.py
 !/district.json
 !/neviot.py
+!/shapes.py
+!/web/
+!/controls.js
+!/stream/
+!/share.ps1
+!/vercel.json
 !/extract.mjs
 !/package.json
 !/package-lock.json

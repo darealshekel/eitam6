@@ -23,7 +23,8 @@ const server=http.createServer((req,res)=>{
 });
 InitLogging({logDir:'Saved/Logs',logLevelConsole:'warn',logMessagesToConsole:false,logLevelFile:'warn'});
 new SignallingServer({
-    httpServer:server, streamerPort:8898, peerOptions:{iceServers:[]},maxSubscribers:1,
+    // One local viewer plus the private Unreal-to-friend bridge.
+    httpServer:server, streamerPort:8898, peerOptions:{iceServers:[]},maxSubscribers:2,
     streamerWsOptions:{host:'127.0.0.1'},
     playerWsOptions:{verifyClient:info=>authorized(info.req)&&info.origin==='http://'+info.req.headers.host&&
         ['127.0.0.1','localhost',lan?.address].some(host=>info.req.headers.host===host+':'+port)}
