@@ -1,0 +1,17 @@
+{
+  "FileVersion":3,
+  "EngineAssociation":"5.9",
+  "Category":"Games",
+  "Description":"Eilat Run | Neviot District",
+  "Plugins":[
+    {"Name":"AndroidFileServer","Enabled":false},
+    {"Name":"GeometryScripting","Enabled":true},
+    {"Name":"ChaosVehiclesPlugin","Enabled":true},
+    {"Name":"PixelStreaming2","Enabled":true},
+    {"Name":"Niagara","Enabled":true},
+    {"Name":"PythonScriptPlugin","Enabled":true},
+    {"Name":"EditorScriptingUtilities","Enabled":true},
+    {"Name":"EnhancedInput","Enabled":true},
+    {"Name":"FullBodyIK","Enabled":true}
+  ]
+}

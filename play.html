@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no,viewport-fit=cover">
+<title>Eilat Run | Nevi'ot</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#090e18;color:white;overflow:hidden;font:600 14px Arial,sans-serif}
+#frame,#screen,#veil,#portrait{position:fixed;inset:0;overflow:hidden}
+#screen video{object-fit:contain!important;width:100%!important;height:100%!important;position:absolute!important;inset:0!important}
+#veil,#portrait{display:grid;align-content:center;justify-items:center;gap:14px;background:#0d1922;z-index:3}
+#veil h1{font:italic 1000 58px/.94 Arial;margin:0;transform:skew(-6deg);color:#ffcd6b}
+#veil span{color:#fec795;border-bottom:2px solid #f90;padding:10px}
+#portrait,#veil[hidden],button[hidden]{display:none}
+nav,aside{display:flex;gap:9px;position:absolute;top:max(15px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right))}
+button{display:grid;place-items:center;color:#fff;background:#061322a8;border:1px solid #fffa;border-radius:50%;width:44px;height:44px;padding:0;cursor:pointer;box-shadow:0 2px 9px #14132321}
+button svg{width:22px;height:22px;pointer-events:none}
+button:is(:active,.pressed){color:#161820;background:#ffcc6a;border-color:#ffecae}
+button:focus-visible{outline:3px solid #ffcd6b}
+aside{top:auto;bottom:max(22px,env(safe-area-inset-bottom));gap:12px;align-items:flex-end}
+#left{left:max(20px,env(safe-area-inset-left));right:auto}
+#right{bottom:max(69px,calc((100dvh - 50vw)/2 + 55px))}
+#credit{position:absolute;bottom:4px;left:42%;font-size:10px;color:#fff;text-shadow:0 1px 2px #000;background:#1119;padding:2px 5px;text-decoration:none}
+aside button{width:65px;height:65px;border-width:2px}
+aside button svg{width:32px;height:32px}
+#right button:last-child{width:81px;height:81px;background:#ffd073;color:#1c1923;border:2px solid #fff7da}
+#right button:last-child.pressed{background:white}
+#location{position:absolute;left:max(20px,env(safe-area-inset-left));top:max(17px,env(safe-area-inset-top));text-shadow:1px 2px 4px #000d}
+#location b{display:block;font:italic 1000 25px/1 Arial;color:#ffda89}
+#location small{display:block;font-size:13px;margin-top:4px}
+#stick{width:126px;height:126px;background:#0d16284f;border:2px solid #fffa;border-radius:50%;display:grid;place-items:center}
+#stick i{width:52px;height:52px;background:#ffffffb3;border-radius:50%;pointer-events:none}
+#hint{position:absolute;top:20%;left:50%;transform:translateX(-50%);background:#08101aaa;border-radius:6px;padding:10px 14px;pointer-events:none}
+@media(max-height:460px){nav button{width:36px;height:36px}#location b{font-size:20px}#right button:not(:last-child),#left button{width:55px;height:55px}#right button:last-child{width:65px;height:65px}}
+@media (pointer:fine){aside{display:none}}
+@media (orientation:portrait){#portrait{display:grid;z-index:4} #portrait svg{height:54px;width:54px;color:#ffc776}nav,aside{display:none}}
+</style></head>
+<body><main id="frame"><div id="screen"></div>
+<div id="location"><b>EILAT RUN</b><small>Nevi'ot &nbsp; / &nbsp; Di Zahav</small></div>
+<nav aria-label="Game options"></nav>
+<a id="credit" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+<aside id="left" aria-label="Movement"></aside><aside id="right" aria-label="Actions"></aside>
+<div id="hint" role="status" hidden></div>
+<div id="veil"><h1>EILAT RUN</h1><span role="status">Connecting to Nevi'ot…</span><button id="retry" hidden aria-label="Reconnect"></button></div>
+<div id="portrait">Turn your phone sideways to play</div>
+</main><script src="/client.js"></script></body></html>

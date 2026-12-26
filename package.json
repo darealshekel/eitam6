@@ -1,0 +1,15 @@
+{
+  "name": "eitam6",
+  "private": true,
+  "scripts": {
+    "build": "esbuild client.js --bundle --minify --loader:.mp3=dataurl --outfile=Saved/client.js",
+    "start": "node serve.cjs",
+    "test": "node check.cjs mobile test"
+  },
+  "dependencies": {
+    "earcut": "3.0.2",
+    "esbuild": "0.28.2",
+    "lucide": "1.96.0",
+    "playwright-core": "1.61.0"
+  }
+}

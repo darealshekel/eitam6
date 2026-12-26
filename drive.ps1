@@ -1,0 +1,19 @@
+param([string]$UE="$HOME\Epic Games\UE_5.9")
+Set-Location $PSScriptRoot
+$ErrorActionPreference='Stop'
+$Game = "$UE\Engine\Binaries\Win64\UnrealEditor.exe"
+if (!(Test-Path 'Saved/client.js')) { throw 'Run setup.ps1 first.' }
+if (Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" | Where-Object { $_.CommandLine -like "*$PSScriptRoot\EilatRun.uproject* -game *" }) {
+    throw 'The offscreen game is already running.'
+}
+$gameArgs = @(
+    ('"' + $PSScriptRoot + '\EilatRun.uproject"'),
+    '/Game/Run/Neviot', '-game','-Unattended','-NoSplash','-NoP4','-NoAnalytics','-NoCrashDialog',
+    '-RenderOffscreen','-Windowed','-ResX=1600','-ResY=800','-ForceRes','-AudioMixer','-NoScreenMessages',
+    '-PixelStreamingURL=ws://127.0.0.1:8898','-PixelStreamingEncoderCodec=H264','-PixelStreamingWebRTCFps=60',
+    '-PixelStreamingDisableLatencyTester','-PixelStreamingIgnoreKeys=Tilde,F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,F11,F12',
+    '-ExecCmds="DisableAllScreenMessages"'
+)
+$process = Start-Process -FilePath $Game -WorkingDirectory $PSScriptRoot -ArgumentList $gameArgs -WindowStyle Hidden -PassThru
+Set-Content -Path Saved/game.pid -Value $process.Id
+$process.Id
